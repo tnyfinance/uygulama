@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yol Arkadaşım</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --bg-color: #f3f4f6;
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --card-bg: #ffffff;
+            --success: #00b894;
+            --danger: #ff7675;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* MOBİL EKRAN SINIRLANDIRMASI */
+        .app-container {
+            width: 100%;
+            max-width: 480px; /* Telefon ekranı genişliği */
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        h3 {
+            font-size: 18px;
+            color: var(--text-main);
+            margin-top: 0;
+        }
+
+        /* ŞIK KART TASARIMLARI */
+        .card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 18px;
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            background-color: #f8fafc;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            background-color: #fff;
+        }
+
+        /* YUVARLAK HATLI MODERN BUTONLAR */
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success { background: linear-gradient(135deg, var(--success), #55efc4); box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3); }
+        .btn-danger { background: var(--danger); box-shadow: none; margin-top: 10px; }
+
+        #sonucEkrani {
+            padding: 20px;
+            border-radius: 16px;
+            background: linear-gradient(to right, #e0c3fc 0%, #8ec5fc 100%);
+            display: none;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #192a56;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .saat-mesaji {
+            font-weight: 800;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 16px;
+        }
+
+        /* TABLO YERİNE GEÇMİŞ KARTLARI (SOSYAL MEDYA AKIŞI GİBİ) */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .history-date { font-size: 12px; color: var(--text-light); }
+        .history-kilo { font-size: 18px; font-weight: bold; color: var(--text-main); }
+        .history-mod { font-size: 20px; }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #b2bec3;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2>Yol Arkadaşım 🌟</h2>
+
+    <div id="kurulumEkrani" class="card">
+        <h3>Hedefini Belirle</h3>
+        <label>Başlangıç Kilon (kg)</label>
+        <input type="number" id="baslangicKilo" placeholder="Örn: 80">
+
+        <label>Hedef Kilon (kg)</label>
+        <input type="number" id="hedefKilo" placeholder="Örn: 70">
+
+        <label>Hedef Gün Sayısı</label>
+        <input type="number" id="hedefGun" placeholder="Örn: 50">
+        
+        <button onclick="hedefiKaydet()">Yolculuğa Başla 🚀</button>
+    </div>
+
+    <div id="gunlukEkran" style="display: none;">
+        
+        <button class="btn-success" onclick="bildirimleriBaslat()">🔔 Saatlik Hatırlatıcıları Aç</button>
+
+        <div class="card">
+            <h3>Günlük Rapor</h3>
+            <label>Bugünkü Kilon (kg)</label>
+            <input type="number" id="bugunkuKilo" placeholder="Tartıdaki rakam...">
+
+            <label>Şu an kendini nasıl hissediyorsun?</label>
+            <select id="gunlukMod">
+                <option value="enerjik">😊 Enerjik ve Mutlu</option>
+                <option value="yorgun">😴 Biraz Yorgun/Halsiz</option>
+                <option value="stresli">😟 Stresli ve Gergin</option>
+            </select>
+
+            <button onclick="gunluguKaydet()">Bugünü Kaydet</button>
+        </div>
+
+        <div id="sonucEkrani"></div>
+
+        <div class="card">
+            <h3>Geçmiş Kayıtlar</h3>
+            <div class="history-list" id="gecmisListesi">
+                </div>
+        </div>
+        
+        <button class="btn-danger" onclick="sistemiSifirla()">Tüm Verileri Sıfırla</button>
+    </div>
+
+    <footer>&copy; 2026 Tüm Hakları Saklıdır. Design by Gülizar YİĞİT</footer>
+</div>
+
+<script>
+    const motivasyonSozleri = [
+        "Harika gidiyorsun, aynen devam! 💪✨",
+        "Küçük adımlar, büyük sonuçlar doğurur! 🐢🏁",
+        "Kendine inan, sen bunu başarırsın! 🌟",
+        "Vücuduna iyi bak, o senin evin! 🏡💖",
+        "Bugün dünden daha güçlüsün! 🦸‍♀️🔥",
+        "Gülümse ve hedefine odaklan! 😊🎯",
+        "Her yudum su, hedefine bir adım! 🌊💧",
+        "Pes etmek yok, mola vermek var! 🧘‍♀️🌿"
+    ];
+
+    window.onload = function() { uygulamayiBaslat(); };
+
+    function uygulamayiBaslat() {
+        let kaydedilenHedef = localStorage.getItem('hedefBilgileri');
+        if (kaydedilenHedef) {
+            document.getElementById('kurulumEkrani').style.display = 'none';
+            document.getElementById('gunlukEkran').style.display = 'block';
+            gecmisiListele();
+        } else {
+            document.getElementById('kurulumEkrani').style.display = 'block';
+            document.getElementById('gunlukEkran').style.display = 'none';
+        }
+    }
+
+    function hedefiKaydet() {
+        let baslangic = document.getElementById('baslangicKilo').value;
+        let hedef = document.getElementById('hedefKilo').value;
+        let gun = document.getElementById('hedefGun').value;
+
+        if(!baslangic || !hedef || !gun) { alert("Lütfen tüm alanları doldur!"); return; }
+
+        let hedefBilgileri = {
+            baslangicKilo: parseFloat(baslangic), hedefKilo: parseFloat(hedef),
+            hedefGun: parseInt(gun), baslangicTarihi: new Date().getTime()
+        };
+
+        localStorage.setItem('hedefBilgileri', JSON.stringify(hedefBilgileri));
+        localStorage.setItem('gunlukKayitlar', JSON.stringify([]));
+        uygulamayiBaslat();
+    }
+
+    function bildirimleriBaslat() {
+        if (!("Notification" in window)) { alert("Tarayıcınız bildirimleri desteklemiyor."); return; }
+        Notification.requestPermission().then(function (permission) {
+            if (permission === "granted") {
+                alert("Bildirimler açıldı! Her saat başı sana hatırlatma yapacağım.");
+                hatirlaticiGonder();
+                setInterval(hatirlaticiGonder, 3600000); 
+            } else { alert("Bildirim izni vermediğiniz için hatırlatıcılar çalışmayacaktır."); }
+        });
+    }
+
+    function hatirlaticiGonder() {
+        let rastgeleSoz = motivasyonSozleri[Math.floor(Math.random() * motivasyonSozleri.length)];
+        let bildirimMetni = "💧 1 bardak su içme vakti!\n🚶‍♀️ Biraz ayağa kalkıp esneyelim.\n\n" + rastgeleSoz;
+        new Notification("Yol Arkadaşım 🌟", { body: bildirimMetni });
+    }
+
+    function saatMesajiUret() {
+        let saat = new Date().getHours();
+        if (saat >= 6 && saat < 12) return "🌅 08:00 Modu: Günaydın! Taze bir gün, yeni bir başlangıç.";
+        else if (saat >= 12 && saat < 18) return "☀️ 12:00 Modu: Öğle molası! Sağlıklı tercihler yapma zamanı.";
+        else if (saat >= 18 && saat < 22) return "🌇 18:00 Modu: Akşamüstü geldi. İradeni korumaya devam et!";
+        else return "🌙 22:00 Modu: Günün tüm stresi geride kaldı. Huzurla uykuya dalma vakti, iyi geceler...";
+    }
+
+    function gunluguKaydet() {
+        let bugunKilo = document.getElementById('bugunkuKilo').value;
+        let mod = document.getElementById('gunlukMod').value;
+
+        if(!bugunKilo) { alert("Lütfen bugünkü kilonu gir!"); return; }
+
+        let hedefVerisi = JSON.parse(localStorage.getItem('hedefBilgileri'));
+        let kayitlar = JSON.parse(localStorage.getItem('gunlukKayitlar'));
+        let suAn = new Date();
+        let kacinciGun = Math.floor((suAn.getTime() - hedefVerisi.baslangicTarihi) / (1000 * 3600 * 24)) + 1;
+
+        kayitlar.push({ tarih: suAn.toLocaleDateString('tr-TR'), kilo: parseFloat(bugunKilo), mod: mod });
+        localStorage.setItem('gunlukKayitlar', JSON.stringify(kayitlar));
+
+        let olmasiGerekenKilo = hedefVerisi.baslangicKilo - (((hedefVerisi.baslangicKilo - hedefVerisi.hedefKilo) / hedefVerisi.hedefGun) * kacinciGun);
+        let ekran = document.getElementById('sonucEkrani');
+        let mesaj = `<span class="saat-mesaji">${saatMesajiUret()}</span>`;
+
+        if (bugunKilo <= olmasiGerekenKilo) mesaj += "<strong>Gelişim:</strong> Muazzam gidiyorsun! Hedef çizginle uyumlusun.<br><br>";
+        else mesaj += "<strong>Gelişim:</strong> Vücudumuz su tutabilir. Ufak bir duraksama moralini bozmasın, toparlayacağız!<br><br>";
+
+        if (mod === "enerjik") mesaj += "<em>Enerjin harika! Bunu güzel bir aktivite ile taçlandır.</em>";
+        else if (mod === "yorgun") mesaj += "<em>Kendine yüklenme, dinlenmek de sürecin bir parçası.</em>";
+        else if (mod === "stresli") mesaj += "<em>Derin bir nefes al... Sevdiğin bir müziği aç ve rahatla.</em>";
+
+        ekran.innerHTML = mesaj;
+        ekran.style.display = "block";
+        gecmisiListele(); 
+    }
+
+    function gecmisiListele() {
+        let kayitlar = JSON.parse(localStorage.getItem('gunlukKayitlar')) || [];
+        let listAlan = document.getElementById('gecmisListesi');
+        listAlan.innerHTML = ""; 
+
+        for (let i = kayitlar.length - 1; i >= 0; i--) {
+            let modEmoji = kayitlar[i].mod === 'enerjik' ? '😊' : kayitlar[i].mod === 'yorgun' ? '😴' : '😟';
+            let html = `
+            <div class="history-item">
+                <div>
+                    <div class="history-date">${kayitlar[i].tarih}</div>
+                    <div class="history-kilo">${kayitlar[i].kilo} kg</div>
+                </div>
+                <div class="history-mod">${modEmoji}</div>
+            </div>`;
+            listAlan.innerHTML += html;
+        }
+    }
+
+    function sistemiSifirla() {
+        if(confirm("Tüm verileri silmek istediğine emin misin?")) {
+            localStorage.clear();
+            document.getElementById('sonucEkrani').style.display = 'none';
+            uygulamayiBaslat();
+        }
+    }
+</script>
+
+</body>
+</html>
